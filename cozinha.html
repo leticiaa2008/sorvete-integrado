@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
   <meta charset="UTF-8">
-  <title>Scoop - Pedidos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scoop Sorveteria - Painel de Gerenciamento</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- FONTES -->
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;900&family=Inter:wght@300;400;500;700;800&display=swap"
+    rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -17,7 +20,8 @@
             rosa: '#E8899E',
             rosinha: '#F4A6B5',
             creme: '#FFF8F4',
-            marrom: '#5A3E3E'
+            marrom: '#5A3E3E',
+            dark: '#3A2E2E'
           },
           fontFamily: {
             titulo: ['Playfair Display', 'serif'],
@@ -27,372 +31,809 @@
       }
     }
   </script>
+  <style>
+    body {
+      background-color: #FFF8F4;
+    }
+  </style>
 </head>
 
-<body class="bg-creme font-corpo">
+<body class="font-corpo text-dark w-full m-0 min-h-screen flex flex-col">
 
-  <!-- HEADER -->
-  <header class="fixed top-0 left-0 w-full bg-white shadow-sm border-b border-pink-100 px-8 py-4 flex items-center justify-between z-50">
-
-    <!-- ESQUERDA -->
+  <header
+    class="bg-white shadow-sm border-b border-pink-100 py-4 px-6 flex justify-between items-center sticky top-0 z-50">
     <div class="flex items-center gap-4">
-
-      <img 
-        src="assets/images/banner.png" 
-        alt="Logo Scoop Sorveteria"
-        class="w-14 h-14 object-contain rounded-xl"
-      />
-
-      <div>
-        <h1 class="text-2xl font-titulo text-marrom">
-          Scoop Sorveteria
-        </h1>
-
-        <!-- STATUS -->
-        <div class="flex items-center gap-2 mt-1">
-          <span id="statusDot" class="w-2 h-2 rounded-full bg-red-400"></span>
-          <span id="statusText" class="text-sm text-gray-600">Offline</span>
-        </div>
-      </div>
+      <img src="assets/images/banner.png"
+        onerror="this.src='https://placehold.co/100x100?text=Scoop'; this.onerror=null;" alt="Scoop"
+        class="h-12 w-auto object-contain rounded-xl">
+      <h1 class="text-2xl font-titulo text-marrom hidden md:block border-l-2 border-rosa pl-4">Painel de Controle</h1>
     </div>
-
-    <!-- DIREITA -->
-    <div class="flex gap-3">
-
-      <button onclick="toggleStatus()"
-        id="statusBtn"
-        class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-full transition">
+    <div class="flex items-center gap-4">
+      <div id="status-conexao" class="flex items-center gap-2 text-sm font-bold text-red-500">
+        <span class="w-3 h-3 bg-red-400 rounded-full"></span>
+        Offline
+      </div>
+      <button onclick="toggleStatus()" id="statusBtn"
+        class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-full text-xs font-bold transition">
         Ficar Online
       </button>
-
-      <button onclick="carregarPedidos()"
-        class="bg-rosa hover:bg-rosinha text-white px-5 py-2 rounded-full transition">
+      <button onclick="atualizarPainel()"
+        class="bg-rosa text-white px-4 py-2 rounded-full font-bold text-xs hover:bg-rosinha transition active:scale-[0.97]">
         Atualizar
       </button>
-
     </div>
   </header>
 
-
-  <!-- CONTEÚDO -->
-  <div class="px-8 pb-10 mt-24">
-
-    <div class="flex justify-between items-center mb-6">
-      <h3 class="text-xl font-semibold text-marrom">
+  <div class="flex justify-center border-b border-pink-100 bg-white shadow-sm overflow-x-auto whitespace-nowrap">
+    <div class="flex gap-8 max-w-7xl w-full px-6">
+      <button id="tab-pedidos" onclick="switchTab('pedidos')"
+        class="py-4 border-b-2 border-rosa text-rosa font-bold flex items-center gap-2 transition duration-300">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+          </path>
+        </svg>
         Pedidos Recebidos
-      </h3>
-
-      <span id="contador"
-        class="bg-rosa text-white px-4 py-1 rounded-full text-sm">
-        0 pedidos
-      </span>
+      </button>
+      <button id="tab-produtos" onclick="switchTab('produtos')"
+        class="py-4 border-b-2 border-transparent text-gray-400 hover:text-marrom font-bold flex items-center gap-2 transition duration-300">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+        </svg>
+        Gerenciar Cardápio (Produtos)
+      </button>
+      <button id="tab-categorias" onclick="switchTab('categorias')"
+        class="py-4 border-b-2 border-transparent text-gray-400 hover:text-marrom font-bold flex items-center gap-2 transition duration-300">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+          </path>
+        </svg>
+        Gerenciar Categorias
+      </button>
     </div>
-
-    <!-- LISTA -->
-    <div id="pedidosContainer"
-      class="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-    </div>
-
   </div>
 
+  <main class="flex-grow p-6">
+    <div class="max-w-7xl mx-auto">
+
+      <div id="secao-pedidos">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-titulo text-marrom font-black">Pedidos Recebidos (Pendentes)</h2>
+          <span id="contador-pedidos" class="bg-rosa text-white px-3 py-1 rounded-full font-bold text-sm">0
+            pedidos</span>
+        </div>
+
+        <div id="pedidos-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <p class="text-gray-400 col-span-full text-center py-10">Deixe a loja online para carregar os pedidos ativos.
+          </p>
+        </div>
+
+        <div class="mt-12 border-t border-dashed border-pink-200 pt-8">
+          <div class="flex items-center gap-2 mb-6">
+            <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+            <h2 class="text-xl font-titulo text-marrom font-black">Pedidos Concluídos (Prontos)</h2>
+          </div>
+
+          <div id="pedidos-finalizados-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <p class="text-gray-400 col-span-full text-center py-6 opacity-60">Nenhum pedido concluído nesta sessão.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="secao-produtos" class="hidden">
+        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-titulo text-marrom font-black">Cardápio de Gelatos e Doces</h2>
+            <p class="text-gray-500 text-sm mt-1">Adicione, edite ou remova itens do cardápio da Scoop.</p>
+          </div>
+          <button onclick="abrirModalProduto()"
+            class="bg-rosa text-white px-5 py-3 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-rosinha hover:scale-[1.02] active:scale-[0.98] transition shadow-sm whitespace-nowrap self-start sm:self-auto">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Novo Produto
+          </button>
+        </div>
+
+        <div id="produtos-container-cozinha" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <p class="text-gray-400 col-span-full text-center py-10">Deixe a loja online para carregar o cardápio.</p>
+        </div>
+      </div>
+
+      <div id="secao-categorias" class="hidden">
+        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-titulo text-marrom font-black">Categorias de Sorvetes</h2>
+            <p class="text-gray-500 text-sm mt-1">Organize as divisões do cardápio (ex: Sorvetes, Cascões, Milkshakes).
+            </p>
+          </div>
+          <button onclick="abrirModalCategoria()"
+            class="bg-rosa text-white px-5 py-3 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-rosinha hover:scale-[1.02] active:scale-[0.98] transition shadow-sm whitespace-nowrap self-start sm:self-auto">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Nova Categoria
+          </button>
+        </div>
+
+        <div id="categorias-container-cozinha" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <p class="text-gray-400 col-span-full text-center py-10">Deixe a loja online para carregar as categorias.</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="text-center p-6 text-sm text-marrom bg-white border-t border-pink-100 mt-10">
+    <h3 class="font-bold text-base font-titulo">Scoop Sorveteria - Painel Operacional</h3>
+    <p class="my-1 text-gray-500 text-xs">Exclusivo para uso interno da gerência e montagem</p>
+  </footer>
+
+  <div id="produto-modal"
+    class="fixed inset-0 bg-black/50 z-[80] flex justify-center items-center opacity-0 pointer-events-none transition-opacity duration-300 px-4">
+    <div
+      class="bg-white w-full max-w-[500px] rounded-[24px] overflow-hidden transform scale-95 transition-transform duration-300 relative flex flex-col shadow-xl"
+      id="produto-modal-content">
+      <div class="p-6 border-b border-pink-50 flex justify-between items-center bg-pink-50/50">
+        <h3 id="modal-produto-titulo" class="text-xl font-titulo text-marrom font-black">Cadastrar Produto</h3>
+        <button onclick="fecharModalProduto()"
+          class="text-gray-400 hover:text-marrom text-3xl font-bold transition">&times;</button>
+      </div>
+      <form id="produto-form" onsubmit="salvarProduto(event)" class="p-6 flex flex-col gap-4">
+        <input type="hidden" id="prod-id">
+
+        <div>
+          <label class="block text-sm font-bold text-marrom mb-1">Nome do Sabor / Item *</label>
+          <input type="text" id="prod-nome" required placeholder="Ex: Gelato de Pistache Premium"
+            class="w-full p-3 border border-pink-100 bg-creme/50 rounded-xl outline-none focus:border-rosa transition">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-marrom mb-1">Categoria *</label>
+            <select id="prod-categoria" required
+              class="w-full p-3 border border-pink-100 bg-creme/50 rounded-xl outline-none focus:border-rosa transition">
+              <option value="">Carregando...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-marrom mb-1">Preço (R$) *</label>
+            <input type="number" id="prod-preco" required step="0.01" min="0" placeholder="Ex: 14.50"
+              class="w-full p-3 border border-pink-100 bg-creme/50 rounded-xl outline-none focus:border-rosa transition">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-marrom mb-1">URL da Imagem</label>
+          <input type="text" id="prod-imagem" placeholder="Ex: https://link-da-foto.jpg"
+            class="w-full p-3 border border-pink-100 bg-creme/50 rounded-xl outline-none focus:border-rosa transition">
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-marrom mb-1">Descrição / Alergênicos</label>
+          <textarea id="prod-desc" rows="3" placeholder="Ex: Feito com pistache italiano, contém leite..."
+            class="w-full p-3 border border-pink-100 bg-creme/50 rounded-xl outline-none focus:border-rosa transition resize-none"></textarea>
+        </div>
+
+        <div class="mt-4 flex gap-3">
+          <button type="button" onclick="fecharModalProduto()"
+            class="flex-1 py-3 border border-pink-100 text-marrom rounded-full font-bold hover:bg-pink-50 transition">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-salvar-produto"
+            class="flex-1 py-3 bg-rosa text-white rounded-full font-bold hover:bg-rosinha transition shadow-sm">
+            Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="categoria-modal"
+    class="fixed inset-0 bg-black/50 z-[80] flex justify-center items-center opacity-0 pointer-events-none transition-opacity duration-300 px-4">
+    <div
+      class="bg-white w-full max-w-[400px] rounded-[24px] overflow-hidden transform scale-95 transition-transform duration-300 relative flex flex-col shadow-xl"
+      id="categoria-modal-content">
+      <div class="p-6 border-b border-pink-50 flex justify-between items-center bg-pink-50/50">
+        <h3 id="modal-categoria-titulo" class="text-xl font-titulo text-marrom font-black">Cadastrar Categoria</h3>
+        <button onclick="fecharModalCategoria()"
+          class="text-gray-400 hover:text-marrom text-3xl font-bold transition">&times;</button>
+      </div>
+      <form id="categoria-form" onsubmit="salvarCategoria(event)" class="p-6 flex flex-col gap-4">
+        <input type="hidden" id="cat-id">
+        <div>
+          <label class="block text-sm font-bold text-marrom mb-1">Nome da Categoria *</label>
+          <input type="text" id="cat-nome" required placeholder="Ex: Taças Especialidades, Milkshakes"
+            class="w-full p-3 border border-pink-100 bg-creme/50 rounded-xl outline-none focus:border-rosa transition">
+        </div>
+
+        <div class="mt-4 flex gap-3">
+          <button type="button" onclick="fecharModalCategoria()"
+            class="flex-1 py-3 border border-pink-100 text-marrom rounded-full font-bold hover:bg-pink-50 transition">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-salvar-categoria"
+            class="flex-1 py-3 bg-rosa text-white rounded-full font-bold hover:bg-rosinha transition shadow-sm">
+            Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirm-delete-modal"
+    class="fixed inset-0 bg-black/50 z-[90] flex justify-center items-center opacity-0 pointer-events-none transition-opacity duration-300 px-4">
+    <div
+      class="bg-white w-full max-w-[400px] rounded-[24px] overflow-hidden transform scale-95 transition-transform duration-300 relative flex flex-col p-6 shadow-xl"
+      id="confirm-delete-content">
+      <div class="flex flex-col items-center text-center">
+        <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center text-red-500 mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+            </path>
+          </svg>
+        </div>
+        <h3 class="text-xl font-titulo text-marrom mb-2 font-black">Excluir Produto?</h3>
+        <p class="text-gray-500 text-sm mb-6">Remover <strong id="delete-prod-nome" class="text-marrom"></strong> do
+          cardápio definitivamente?</p>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="fecharModalDelete()"
+          class="flex-1 py-3 border border-pink-100 text-marrom rounded-full font-bold hover:bg-pink-50 transition">
+          Cancelar
+        </button>
+        <button id="btn-confirmar-excluir"
+          class="flex-1 py-3 bg-red-500 text-white rounded-full font-bold hover:bg-red-600 transition shadow-md">
+          Sim, Excluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-delete-cat-modal"
+    class="fixed inset-0 bg-black/50 z-[90] flex justify-center items-center opacity-0 pointer-events-none transition-opacity duration-300 px-4">
+    <div
+      class="bg-white w-full max-w-[400px] rounded-[24px] overflow-hidden transform scale-95 transition-transform duration-300 relative flex flex-col p-6 shadow-xl"
+      id="confirm-delete-cat-content">
+      <div class="flex flex-col items-center text-center">
+        <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center text-red-500 mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+            </path>
+          </svg>
+        </div>
+        <h3 class="text-xl font-titulo text-marrom mb-2 font-black">Excluir Categoria?</h3>
+        <p class="text-gray-500 text-sm mb-6">Remover a categoria <strong id="delete-cat-nome"
+            class="text-marrom"></strong>?</p>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="fecharModalDeleteCat()"
+          class="flex-1 py-3 border border-pink-100 text-marrom rounded-full font-bold hover:bg-pink-50 transition">
+          Cancelar
+        </button>
+        <button id="btn-confirmar-excluir-cat"
+          class="flex-1 py-3 bg-red-500 text-white rounded-full font-bold hover:bg-red-600 transition shadow-md">
+          Sim, Excluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+
   <script>
-
-    // =========================
-    // URL DA API
-    // =========================
-    const URL_API = "https://sorvete-back-certo.vercel.app/api/pedidos";
-
-
-    // =========================
-    // RENDERIZAR PEDIDOS
-    // =========================
-    function renderPedidos(pedidos) {
-
-      const container = document.getElementById("pedidosContainer");
-      const contador = document.getElementById("contador");
-
-      container.innerHTML = "";
-
-      // SEM PEDIDOS
-      if (pedidos.length === 0) {
-
-        container.innerHTML = `
-          <div class="col-span-full bg-red-100 border border-red-300 
-                      text-red-800 px-6 py-4 rounded-lg shadow-sm">
-            Nenhum pedido no momento 🍨
-          </div>
-        `;
-
-        contador.innerText = "0 pedidos";
-        return;
-      }
-
-      // CONTADOR
-      contador.innerText = pedidos.length + " pedidos";
-
-      // LOOP DOS PEDIDOS
-      pedidos.forEach(pedido => {
-
-        // TENTA CONVERTER ITENS
-        let itens = [];
-
-        try {
-
-          itens = typeof pedido.itens === "string"
-            ? JSON.parse(pedido.itens)
-            : pedido.itens;
-
-        } catch (e) {
-          console.error("Erro ao converter itens:", e);
-        }
-
-        if (!Array.isArray(itens)) {
-          itens = [];
-        }
-
-        // HTML DOS ITENS
-        let htmlItens = itens.map(item => `
-          <li class="flex justify-between border-b border-pink-100 py-1">
-            <span>
-              ${item.quantidade || 1}x ${item.nome || "Produto"}
-            </span>
-
-            <span class="font-medium text-marrom">
-              R$ ${(item.preco || 0).toFixed(2)}
-            </span>
-          </li>
-        `).join("");
-
-        // DATA FORMATADA
-        let dataFormatada = "Sem data";
-
-        if (pedido.created_at) {
-
-          const data = new Date(pedido.created_at);
-
-          dataFormatada =
-            data.toLocaleTimeString("pt-BR", {
-              hour: "2-digit",
-              minute: "2-digit"
-            }) +
-            " • " +
-            data.toLocaleDateString("pt-BR");
-        }
-
-        // CARD
-        const card = document.createElement("div");
-
-        card.className = `
-          bg-white rounded-2xl p-5 shadow-sm
-          border border-pink-100
-          flex flex-col
-        `;
-
-        card.innerHTML = `
-
-          <!-- TOPO -->
-          <div class="flex justify-between items-start mb-3">
-
-            <div>
-              <h3 class="text-rosa font-semibold text-lg">
-                Pedido #${pedido.id}
-              </h3>
-
-              <p class="text-xs text-gray-500 mt-1">
-                ${dataFormatada}
-              </p>
-            </div>
-
-            <span class="bg-pink-100 text-rosa text-xs px-2 py-1 rounded-full">
-              ${pedido.status || "Pendente"}
-            </span>
-
-          </div>
-
-
-          <!-- CLIENTE -->
-          <div class="bg-pink-50 rounded-xl p-3 mb-4">
-
-            <p class="text-sm text-gray-700">
-              <strong>Cliente:</strong>
-              ${pedido.cliente_nome || pedido.cliente || "Não informado"}
-            </p>
-
-            <p class="text-sm text-gray-700 mt-1">
-              <strong>Endereço:</strong>
-              ${pedido.cliente_endereco || "Não informado"}
-            </p>
-
-          </div>
-
-
-          <!-- ITENS -->
-          <div class="flex-grow">
-
-            <h4 class="text-sm font-semibold text-marrom mb-2">
-              Itens do pedido
-            </h4>
-
-            <ul class="text-sm text-gray-700 space-y-1">
-              ${htmlItens}
-            </ul>
-
-          </div>
-
-
-          <!-- TOTAL -->
-          <div class="border-t border-pink-100 mt-4 pt-4 flex justify-between items-center">
-
-            <div>
-              <p class="text-xs text-gray-500">
-                Total
-              </p>
-
-              <p class="text-lg font-bold text-marrom">
-                R$ ${(pedido.total || 0).toFixed(2)}
-              </p>
-            </div>
-
-            <button
-              onclick="concluirPedido(this)"
-              class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full transition">
-              Pronto ✓
-            </button>
-
-          </div>
-        `;
-
-        container.appendChild(card);
-      });
-    }
-
-
-    // =========================
-    // CARREGAR PEDIDOS DA API
-    // =========================
-    async function carregarPedidos() {
-
-      try {
-
-        // STATUS CARREGANDO
-        const dot = document.getElementById("statusDot");
-        const text = document.getElementById("statusText");
-
-        dot.classList.remove("bg-red-400");
-        dot.classList.add("bg-yellow-400");
-
-        text.innerText = "Atualizando...";
-
-        // FETCH API
-        const response = await fetch(URL_API);
-
-        if (!response.ok) {
-          throw new Error("Erro ao buscar pedidos");
-        }
-
-        const pedidos = await response.json();
-
-        renderPedidos(pedidos);
-
-        // STATUS ONLINE
-        dot.classList.remove("bg-yellow-400");
-        dot.classList.add("bg-green-400");
-
-        text.innerText = "Online";
-
-      } catch (erro) {
-
-        console.error("Erro ao carregar pedidos:", erro);
-
-        renderPedidos([]);
-
-        // STATUS OFFLINE
-        const dot = document.getElementById("statusDot");
-        const text = document.getElementById("statusText");
-
-        dot.classList.remove("bg-yellow-400");
-        dot.classList.add("bg-red-400");
-
-        text.innerText = "Offline";
-      }
-    }
-
-
-    // =========================
-    // CONCLUIR PEDIDO
-    // =========================
-    function concluirPedido(btn) {
-
-      const card = btn.closest(".bg-white");
-
-      card.classList.add(
-        "opacity-50",
-        "pointer-events-none"
-      );
-
-      btn.innerText = "Finalizado";
-
-      btn.classList.remove(
-        "bg-green-500",
-        "hover:bg-green-600"
-      );
-
-      btn.classList.add("bg-gray-400");
-    }
-
-
-    // =========================
-    // ONLINE / OFFLINE
-    // =========================
+    const BASE_API = 'https://sorvete-back-certo.vercel.app/api';
+    const URL_PEDIDOS = `${BASE_API}/pedidos`;
+    const URL_PRODUTOS = `${BASE_API}/produtos`;
+    const URL_CATEGORIAS = `${BASE_API}/categorias`;
+
+    let activeTab = 'pedidos';
     let online = false;
+    let productToDeleteId = null;
+    let categoryToDeleteId = null;
+    let categoriasData = [];
 
+    // Controle do Chaveamento de Abas
+    function switchTab(tab) {
+      activeTab = tab;
+      const tabPedidos = document.getElementById('tab-pedidos');
+      const tabProdutos = document.getElementById('tab-produtos');
+      const tabCategorias = document.getElementById('tab-categorias');
+      const secaoPedidos = document.getElementById('secao-pedidos');
+      const secaoProdutos = document.getElementById('secao-produtos');
+      const secaoCategorias = document.getElementById('secao-categorias');
+
+      [tabPedidos, tabProdutos, tabCategorias].forEach(btn => {
+        btn.className = "py-4 border-b-2 border-transparent text-gray-400 hover:text-marrom font-bold flex items-center gap-2 transition duration-300";
+      });
+      [secaoPedidos, secaoProdutos, secaoCategorias].forEach(sec => sec.classList.add('hidden'));
+
+      if (tab === 'pedidos') {
+        tabPedidos.className = "py-4 border-b-2 border-rosa text-rosa font-bold flex items-center gap-2 transition duration-300";
+        secaoPedidos.classList.remove('hidden');
+        carregarPedidos();
+      } else if (tab === 'produtos') {
+        tabProdutos.className = "py-4 border-b-2 border-rosa text-rosa font-bold flex items-center gap-2 transition duration-300";
+        secaoProdutos.classList.remove('hidden');
+        carregarProdutosCozinha();
+      } else if (tab === 'categorias') {
+        tabCategorias.className = "py-4 border-b-2 border-rosa text-rosa font-bold flex items-center gap-2 transition duration-300";
+        secaoCategorias.classList.remove('hidden');
+        carregarCategoriasCozinha();
+      }
+    }
+
+    function atualizarPainel() {
+      if (activeTab === 'pedidos') carregarPedidos();
+      else if (activeTab === 'produtos') carregarProdutosCozinha();
+      else if (activeTab === 'categorias') carregarCategoriasCozinha();
+    }
+
+    // ALTERNADOR ONLINE/OFFLINE + LIMPEZA CONDICIONAL
     function toggleStatus() {
-
       online = !online;
-
-      const dot = document.getElementById("statusDot");
-      const text = document.getElementById("statusText");
       const btn = document.getElementById("statusBtn");
 
       if (online) {
-
-        dot.classList.remove("bg-red-400");
-        dot.classList.add("bg-green-400");
-
-        text.innerText = "Online";
-
         btn.innerText = "Ficar Offline";
-
-        btn.classList.remove("bg-gray-400");
-        btn.classList.add("bg-green-500");
-
+        btn.className = "bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full text-xs font-bold transition";
+        atualizarPainel();
       } else {
-
-        dot.classList.remove("bg-green-400");
-        dot.classList.add("bg-red-400");
-
-        text.innerText = "Offline";
-
         btn.innerText = "Ficar Online";
+        btn.className = "bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-full text-xs font-bold transition";
 
-        btn.classList.remove("bg-green-500");
-        btn.classList.add("bg-gray-400");
+        // Limpa e bloqueia visualizações quando fica offline
+        document.getElementById('pedidos-container').innerHTML = `<p class="text-gray-400 col-span-full text-center py-10">Deixe a loja online para carregar os pedidos ativos.</p>`;
+        document.getElementById('pedidos-finalizados-container').innerHTML = `<p class="text-gray-400 col-span-full text-center py-6 opacity-60">Nenhum pedido concluído nesta sessão.</p>`;
+        document.getElementById('produtos-container-cozinha').innerHTML = `<p class="text-gray-400 col-span-full text-center py-10">Deixe a loja online para carregar o cardápio.</p>`;
+        document.getElementById('categorias-container-cozinha').innerHTML = `<p class="text-gray-400 col-span-full text-center py-10">Deixe a loja online para carregar as categorias.</p>`;
+        document.getElementById('contador-pedidos').innerText = "0 pedidos";
+
+        const statusConexao = document.getElementById('status-conexao');
+        statusConexao.innerHTML = '<span class="w-3 h-3 bg-red-400 rounded-full"></span> Offline';
+        statusConexao.className = 'flex items-center gap-2 text-sm font-bold text-gray-600';
       }
     }
 
+    // ==========================================
+    // GESTÃO DOS PEDIDOS
+    // ==========================================
+    async function carregarPedidos() {
+      if (!online) return; // Não carrega se estiver offline
 
-    // =========================
-    // INICIAR
-    // =========================
-    window.onload = () => {
+      const containerPendentes = document.getElementById('pedidos-container');
+      const statusConexao = document.getElementById('status-conexao');
+
+      try {
+        statusConexao.innerHTML = '<span class="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></span> Sincronizando...';
+        statusConexao.className = 'flex items-center gap-2 text-sm font-bold text-yellow-600';
+
+        const response = await fetch(URL_PEDIDOS);
+        if (!response.ok) throw new Error('Erro na requisição');
+        const pedidos = await response.json();
+
+        renderizarPedidos(pedidos);
+
+        statusConexao.innerHTML = '<span class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></span> Online';
+        statusConexao.className = 'flex items-center gap-2 text-sm font-bold text-green-600';
+      } catch (err) {
+        console.error(err);
+        containerPendentes.innerHTML = `<div class="col-span-full bg-red-100 text-red-800 px-4 py-3 rounded-xl border border-red-200">Erro ao sincronizar pedidos da Scoop.</div>`;
+      }
+    }
+
+    function renderizarPedidos(pedidos) {
+      const containerPendentes = document.getElementById('pedidos-container');
+      const containerFinalizados = document.getElementById('pedidos-finalizados-container');
+      containerPendentes.innerHTML = '';
+      containerFinalizados.innerHTML = '';
+
+      const localConcluidos = JSON.parse(localStorage.getItem('scoop_concluidos') || '[]');
+
+      const pendentes = pedidos.filter(p => !localConcluidos.includes(p.id) && p.status !== 'Finalizado' && p.status !== 'Concluído');
+      const finalizados = pedidos.filter(p => localConcluidos.includes(p.id) || p.status === 'Finalizado' || p.status === 'Concluído');
+
+      document.getElementById('contador-pedidos').innerText = `${pendentes.length} pedido(s)`;
+
+      if (pendentes.length === 0) {
+        containerPendentes.innerHTML = `<div class="col-span-full bg-pink-50 text-marrom text-center p-6 border border-pink-100 rounded-2xl">Nenhum pedido na fila de montagem 🍨</div>`;
+      } else {
+        pendentes.forEach(p => containerPendentes.innerHTML += criarCardPedido(p, false));
+      }
+
+      if (finalizados.length === 0) {
+        containerFinalizados.innerHTML = `<p class="text-gray-400 col-span-full text-center py-4 opacity-60">Nenhum pedido finalizado.</p>`;
+      } else {
+        finalizados.forEach(p => containerFinalizados.innerHTML += criarCardPedido(p, true));
+      }
+    }
+
+    function criarCardPedido(pedido, isConcluido) {
+      let itens = [];
+      try {
+        itens = typeof pedido.itens === 'string' ? JSON.parse(pedido.itens) : pedido.itens;
+      } catch (e) { }
+      if (!Array.isArray(itens)) itens = [];
+
+      let htmlItens = itens.map(i => `
+                <li class="flex justify-between border-b border-pink-50 py-1.5 text-sm">
+                    <span>${i.quantidade || 1}x ${i.nome || 'Item'}</span>
+                    <span class="font-medium text-marrom">R$ ${(i.preco || 0).toFixed(2)}</span>
+                </li>
+            `).join('');
+
+      let dataFormatada = 'Sem horário';
+      if (pedido.created_at) {
+        const d = new Date(pedido.created_at);
+        dataFormatada = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + ' • ' + d.toLocaleDateString('pt-BR');
+      }
+
+      const cardStyle = isConcluido
+        ? 'bg-white/70 border border-pink-100 rounded-2xl p-5 flex flex-col shadow-sm opacity-65'
+        : 'bg-white border-t-4 border-rosa rounded-2xl p-5 flex flex-col shadow-sm border-x border-b border-pink-50';
+
+      // Alterado para refletir o status de "Finalizado" explicitamente na tag visual
+      const statusLabel = isConcluido ? 'Finalizado' : (pedido.status || 'Pendente');
+      const labelColorClass = isConcluido ? 'bg-green-100 text-green-700' : 'bg-pink-100 text-rosa';
+
+      const bacao = isConcluido
+        ? `<button onclick="reabrirPedido('${pedido.id}')" class="text-xs font-bold border border-pink-200 text-marrom bg-white rounded-full px-3 py-1.5 hover:bg-pink-50 transition">Reabrir ↩</button>`
+        : `<button onclick="finalizarPedido('${pedido.id}', this)" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full font-bold text-sm transition">Pronto ✓</button>`;
+
+      return `
+                <div class="${cardStyle}">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-marrom font-bold text-lg font-titulo">Pedido #${pedido.id}</h3>
+                            <p class="text-xs text-gray-400">${dataFormatada}</p>
+                        </div>
+                        <span class="text-xs px-2 py-1 rounded-full font-bold uppercase ${labelColorClass}">${statusLabel}</span>
+                    </div>
+                    <div class="bg-pink-50/50 rounded-xl p-3 mb-4 text-xs space-y-1">
+                        <p><strong>Cliente:</strong> ${pedido.cliente_nome || pedido.cliente || 'Não Informado'}</p>
+                        <p><strong>Endereço:</strong> ${pedido.cliente_endereco || 'Balcão/Retirada'}</p>
+                    </div>
+                    <div class="flex-grow">
+                        <h4 class="text-xs font-bold text-marrom mb-2 uppercase tracking-wide">Itens selecionados:</h4>
+                        <ul class="text-gray-700">${htmlItens}</ul>
+                    </div>
+                    <div class="border-t border-pink-50 mt-4 pt-3 flex justify-between items-center">
+                        <div>
+                            <span class="text-[10px] text-gray-400 block uppercase">Total</span>
+                            <span class="text-lg font-bold text-marrom">R$ ${(pedido.total || 0).toFixed(2)}</span>
+                        </div>
+                        ${bacao}
+                    </div>
+                </div>
+            `;
+    }
+
+    async function finalizarPedido(id, btn) {
+      let localConcluidos = JSON.parse(localStorage.getItem('scoop_concluidos') || '[]');
+      if (!localConcluidos.includes(id)) localConcluidos.push(id);
+      localStorage.setItem('scoop_concluidos', JSON.stringify(localConcluidos));
+
+      try {
+        await fetch(`${URL_PEDIDOS}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'Finalizado' })
+        });
+      } catch (e) { console.error("Erro ao atualizar status no servidor remoto:", e); }
 
       carregarPedidos();
+    }
 
-      // Atualiza automaticamente
-      setInterval(carregarPedidos, 10000);
+    async function reabrirPedido(id) {
+      let localConcluidos = JSON.parse(localStorage.getItem('scoop_concluidos') || '[]');
+      localConcluidos = localConcluidos.filter(x => x !== id);
+      localStorage.setItem('scoop_concluidos', JSON.stringify(localConcluidos));
+
+      try {
+        await fetch(`${URL_PEDIDOS}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'Pendente' })
+        });
+      } catch (e) { console.error(e); }
+
+      carregarPedidos();
+    }
+
+    // ==========================================
+    // SEÇÃO DE PRODUTOS
+    // ==========================================
+    async function carregarProdutosCozinha() {
+      if (!online) return; // Não carrega se estiver offline
+
+      const container = document.getElementById('produtos-container-cozinha');
+      try {
+        container.innerHTML = '<p class="col-span-full text-center text-gray-400">Carregando produtos...</p>';
+        
+        // Carrega categorias primeiro para fazer o mapeamento
+        const resCat = await fetch(URL_CATEGORIAS);
+        categoriasData = await resCat.json();
+        
+        // Popular select
+        const select = document.getElementById('prod-categoria');
+        select.innerHTML = '<option value="">Selecione...</option>';
+        categoriasData.forEach(c => {
+          select.innerHTML += `<option value="${c.id}">${c.nome}</option>`;
+        });
+
+        const res = await fetch(URL_PRODUTOS);
+        const produtos = await res.json();
+
+        container.innerHTML = '';
+        if (produtos.length === 0) {
+          container.innerHTML = `<p class="col-span-full text-center text-gray-400">Nenhum produto cadastrado.</p>`;
+          return;
+        }
+
+        produtos.forEach(p => {
+          const categoriaObj = categoriasData.find(c => c.id === p.categoria_id);
+          const categoriaNome = categoriaObj ? categoriaObj.nome : 'Geral';
+          
+          container.innerHTML += `
+                        <div class="bg-white rounded-2xl p-4 border border-pink-50 shadow-sm flex flex-col justify-between">
+                            <div class="flex gap-4">
+                                <img src="${p.imagem || 'https://placehold.co/150?text=Sorvete'}" class="w-20 h-20 object-cover rounded-xl border border-pink-50" onerror="this.src='https://placehold.co/150?text=Sorvete'">
+                                <div class="flex-1">
+                                    <span class="text-[10px] bg-pink-100 text-rosa px-2 py-0.5 rounded-full font-bold uppercase">${categoriaNome}</span>
+                                    <h4 class="font-bold text-marrom mt-1 font-titulo">${p.nome}</h4>
+                                    <p class="text-xs text-gray-400 line-clamp-2 mt-0.5">${p.descricao || 'Sem descrição.'}</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center border-t border-pink-50 pt-3 mt-4">
+                                <span class="text-marrom font-bold text-base">R$ ${(p.preco || 0).toFixed(2)}</span>
+                                <div class="flex gap-2">
+                                    <button onclick="editarProduto(${JSON.stringify(p).replace(/"/g, '&quot;')})" class="text-xs bg-pink-50 text-rosa px-3 py-1.5 rounded-full font-bold hover:bg-pink-100 transition">Editar</button>
+                                    <button onclick="abrirModalDelete('${p.id}', '${p.nome}')" class="text-xs bg-red-50 text-red-500 px-3 py-1.5 rounded-full font-bold hover:bg-red-100 transition">Excluir</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+        });
+      } catch (e) {
+        container.innerHTML = `<p class="col-span-full text-red-500 text-center">Erro ao carregar cardápio.</p>`;
+      }
+    }
+
+    async function carregarCategoriasSelect() {
+      // Esta função foi integrada no carregarProdutosCozinha para sincronismo
+    }
+
+    function abrirModalProduto() {
+      if (!online) { alert("Fique online para gerenciar o cardápio."); return; }
+      document.getElementById('produto-form').reset();
+      document.getElementById('prod-id').value = '';
+      document.getElementById('modal-produto-titulo').innerText = 'Cadastrar Produto';
+      const modal = document.getElementById('produto-modal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('produto-modal-content').classList.remove('scale-95');
+    }
+
+    function fecharModalProduto() {
+      const modal = document.getElementById('produto-modal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('produto-modal-content').classList.add('scale-95');
+    }
+
+    function editarProduto(p) {
+      abrirModalProduto();
+      document.getElementById('modal-produto-titulo').innerText = 'Editar Produto';
+      document.getElementById('prod-id').value = p.id;
+      document.getElementById('prod-nome').value = p.nome;
+      document.getElementById('prod-categoria').value = p.categoria_id || '';
+      document.getElementById('prod-preco').value = p.preco;
+      document.getElementById('prod-imagem').value = p.imagem || '';
+      document.getElementById('prod-desc').value = p.descricao || '';
+    }
+
+    async function salvarProduto(e) {
+      e.preventDefault();
+      const id = document.getElementById('prod-id').value;
+      const btn = document.getElementById('btn-salvar-produto');
+
+      const payload = {
+        nome: document.getElementById('prod-nome').value,
+        categoria_id: document.getElementById('prod-categoria').value,
+        preco: parseFloat(document.getElementById('prod-preco').value),
+        imagem: document.getElementById('prod-imagem').value,
+        descricao: document.getElementById('prod-desc').value
+      };
+
+      btn.innerText = "Salvando...";
+      btn.disabled = true;
+
+      try {
+        let res;
+        if (id) {
+          res = await fetch(`${URL_PRODUTOS}/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          res = await fetch(URL_PRODUTOS, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        }
+
+        if (!res.ok) throw new Error('Erro ao salvar');
+        fecharModalProduto();
+        carregarProdutosCozinha();
+      } catch (err) {
+        alert('Erro ao processar produto');
+      } finally {
+        btn.innerText = "Salvar";
+        btn.disabled = false;
+      }
+    }
+
+    function abrirModalDelete(id, nome) {
+      productToDeleteId = id;
+      document.getElementById('delete-prod-nome').innerText = nome;
+      const modal = document.getElementById('confirm-delete-modal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('confirm-delete-content').classList.remove('scale-95');
+    }
+
+    function fecharModalDelete() {
+      const modal = document.getElementById('confirm-delete-modal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('confirm-delete-content').classList.add('scale-95');
+    }
+
+    document.getElementById('btn-confirmar-excluir').onclick = async () => {
+      if (!productToDeleteId) return;
+      try {
+        await fetch(`${URL_PRODUTOS}/${productToDeleteId}`, { method: 'DELETE' });
+        fecharModalDelete();
+        carregarProdutosCozinha();
+      } catch (e) { alert('Erro ao excluir'); }
     };
 
-  </script>
+    // ==========================================
+    // SEÇÃO DE CATEGORIAS
+    // ==========================================
+    async function carregarCategoriasCozinha() {
+      if (!online) return; // Não carrega se estiver offline
 
+      const container = document.getElementById('categorias-container-cozinha');
+      try {
+        container.innerHTML = '<p class="col-span-full text-center text-gray-400">Carregando categorias...</p>';
+        const res = await fetch(URL_CATEGORIAS);
+        const categorias = await res.json();
+        container.innerHTML = '';
+
+        if (categorias.length === 0) {
+          container.innerHTML = `<p class="col-span-full text-center text-gray-400">Nenhuma categoria registrada.</p>`;
+          return;
+        }
+
+        categorias.forEach(c => {
+          container.innerHTML += `
+                        <div class="bg-white rounded-2xl p-5 border border-pink-50 shadow-sm flex justify-between items-center">
+                            <h4 class="font-bold text-marrom font-titulo text-lg">${c.nome}</h4>
+                            <div class="flex gap-2">
+                                <button onclick="editarCategoria(${JSON.stringify(c).replace(/"/g, '&quot;')})" class="text-xs bg-pink-50 text-rosa px-3 py-1.5 rounded-full font-bold hover:bg-pink-100 transition">Editar</button>
+                                <button onclick="abrirModalDeleteCat('${c.id}', '${c.nome}')" class="text-xs bg-red-50 text-red-500 px-3 py-1.5 rounded-full font-bold hover:bg-red-100 transition">Excluir</button>
+                            </div>
+                        </div>
+                    `;
+        });
+      } catch (e) {
+        container.innerHTML = `<p class="col-span-full text-red-500 text-center">Erro ao carregar categorias.</p>`;
+      }
+    }
+
+    function abrirModalCategoria() {
+      if (!online) { alert("Fique online para gerenciar as categorias."); return; }
+      document.getElementById('categoria-form').reset();
+      document.getElementById('cat-id').value = '';
+      document.getElementById('modal-categoria-titulo').innerText = 'Cadastrar Categoria';
+      const modal = document.getElementById('categoria-modal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('categoria-modal-content').classList.remove('scale-95');
+    }
+
+    function fecharModalCategoria() {
+      const modal = document.getElementById('categoria-modal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('categoria-modal-content').classList.add('scale-95');
+    }
+
+    function editarCategoria(c) {
+      abrirModalCategoria();
+      document.getElementById('modal-categoria-titulo').innerText = 'Editar Categoria';
+      document.getElementById('cat-id').value = c.id;
+      document.getElementById('cat-nome').value = c.nome;
+    }
+
+    async function salvarCategoria(e) {
+      e.preventDefault();
+      const id = document.getElementById('cat-id').value;
+      const btn = document.getElementById('btn-salvar-categoria');
+      const payload = { nome: document.getElementById('cat-nome').value };
+
+      btn.innerText = "Salvando...";
+      btn.disabled = true;
+
+      try {
+        let res;
+        if (id) {
+          res = await fetch(`${URL_CATEGORIAS}/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          res = await fetch(URL_CATEGORIAS, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        }
+        if (!res.ok) throw new Error();
+        fecharModalCategoria();
+        carregarCategoriasCozinha();
+      } catch (err) { alert('Erro ao salvar categoria'); }
+      finally { btn.innerText = "Salvar"; btn.disabled = false; }
+    }
+
+    function abrirModalDeleteCat(id, nome) {
+      categoryToDeleteId = id;
+      document.getElementById('delete-cat-nome').innerText = nome;
+      const modal = document.getElementById('confirm-delete-cat-modal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('confirm-delete-cat-content').classList.remove('scale-95');
+    }
+
+    function fecharModalDeleteCat() {
+      const modal = document.getElementById('confirm-delete-cat-modal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('confirm-delete-cat-content').classList.add('scale-95');
+    }
+
+    document.getElementById('btn-confirmar-excluir-cat').onclick = async () => {
+      if (!categoryToDeleteId) return;
+      try {
+        await fetch(`${URL_CATEGORIAS}/${categoryToDeleteId}`, { method: 'DELETE' });
+        fecharModalDeleteCat();
+        carregarCategoriasCozinha();
+      } catch (e) { alert('Erro ao excluir categoria'); }
+    };
+
+    // Inicialização e Polling condicionado (inicia online por padrão)
+    window.onload = () => {
+      online = true;
+      const btn = document.getElementById("statusBtn");
+      if (btn) {
+        btn.innerText = "Ficar Offline";
+        btn.className = "bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full text-xs font-bold transition";
+      }
+      
+      const statusConexao = document.getElementById('status-conexao');
+      if (statusConexao) {
+        statusConexao.innerHTML = '<span class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></span> Online';
+        statusConexao.className = 'flex items-center gap-2 text-sm font-bold text-green-600';
+      }
+
+      atualizarPainel();
+
+      setInterval(() => {
+        if (online && activeTab === 'pedidos') carregarPedidos();
+      }, 10000);
+    };
+  </script>
 </body>
+
 </html>
